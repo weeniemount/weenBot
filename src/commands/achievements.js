@@ -15,7 +15,8 @@ module.exports = {
         const targetUser = interaction.options.getUser('user') || interaction.user;
         
         try {
-            const { unlocked, tracking } = await getUserAchievements(targetUser.id);
+            const { unlocked: unlockedRaw, tracking } = await getUserAchievements(targetUser.id);
+            const unlocked = unlockedRaw.filter(Boolean);
             
             const allAchievements = Object.values(ACHIEVEMENTS);
             const unlockedIds = unlocked.map(achievement => achievement.id);
@@ -41,6 +42,7 @@ module.exports = {
                 embeds: [unlockedEmbed], 
                 components: [row] 
             });
+            const message = await interaction.fetchReply();
 
             if (interaction.options.getUser('user') == interaction.client.user.id) {
                 const result = await updateAchievementProgress(
@@ -56,13 +58,13 @@ module.exports = {
                        buttonInteraction.customId.endsWith(`_${targetUser.id}`);
             };
 
-            const collector = interaction.channel.createMessageComponentCollector({ filter, time: 60000 });
+            const collector = message.createMessageComponentCollector({ filter, time: 60000 });
 
             collector.on('collect', async (buttonInteraction) => {
                 if (buttonInteraction.user.id !== interaction.user.id) {
                     return buttonInteraction.reply({ content: privateButtonReplies(), ephemeral: true });
                 }
-                if (buttonInteraction.customId.includes('unlocked')) {
+                if (buttonInteraction.customId.startsWith('achievements_unlocked_')) {
                     const embed = createUnlockedEmbed(targetUser, unlocked);
                     
                     const newRow = new ActionRowBuilder()
@@ -83,7 +85,7 @@ module.exports = {
                         embeds: [embed], 
                         components: [newRow] 
                     });
-                } else if (buttonInteraction.customId.includes('locked')) {
+                } else if (buttonInteraction.customId.startsWith('achievements_locked_')) {
                     const embed = createLockedEmbed(targetUser, lockedAchievements, tracking);
                     
                     const newRow = new ActionRowBuilder()

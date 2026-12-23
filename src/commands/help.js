@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require('discord.js');
 
 module.exports = {
-    data: new SlashCommandBuilder({ integration_types: [0, 1], contexts: [0, 1, 2] })
+    data: new SlashCommandBuilder()
         .setName('help')
         .setDescription('weenBot commands!'),
     async execute(interaction) {
@@ -37,9 +37,9 @@ module.exports = {
             .setStyle(ButtonStyle.Secondary);
         
         const devrow = new ActionRowBuilder()
-            .addComponents(fun, useful, devcommands);
+            .addComponents(fun, useful, adminstuff, devcommands);
         const row = new ActionRowBuilder()
-            .addComponents(fun, useful);
+            .addComponents(fun, useful, adminstuff);
 
         const helpembed = new EmbedBuilder()
             .setColor(0xb03000)
@@ -48,22 +48,14 @@ module.exports = {
                 { name: 'choose a category!', value: 'press a button to display that category!' },
             )
         
-        const updateInteraction = async (confirmation) => {
+        const updateInteraction = async (confirmation, message) => {
             const filter = i => i.user.id === confirmation.user.id;
 
             if (confirmation.user.id !== interaction.user.id) {
                 return confirmation.reply({ content: 'These buttons are not for you!', ephemeral: true });
             }
 
-            let collectorChannel;
-
-            if (confirmation.channel) {
-                collectorChannel = confirmation.channel;
-            } else if (confirmation.guild) {
-                collectorChannel = confirmation.guild.channels.cache.get(confirmation.channelId);
-            }
-
-            const collector = collectorChannel ? collectorChannel.createMessageComponentCollector({ filter }) : null;
+            const collector = message.createMessageComponentCollector({ filter });
 
             if (!collector) return;
 
@@ -72,7 +64,7 @@ module.exports = {
                     const helpinfoembed = new EmbedBuilder()
                         .setColor(0xb03000)
                         .setTitle(`fun category`)
-                        .addFields({ name: `fun`, value: '/bubblewrap - make some spoiler bubble wrap!\n/button - a button to increment that can be personal, global or server count.\n/coinflip - flip a coin!\n/gary - get a picture of gary the cat!\n/goober - get a picture of goober the cat!\n/nuke - nuke someone out of boredom\n/roll - roll a dice from 1-6\n/slots - the slots\n/tictactoe - play tictactoe with someone (or weenBot)\n/weenie - send a weenie\n/randompissandshitimage - send a random pissandshitimages image'})
+                        .addFields({ name: `fun`, value: '/bubblewrap - make some spoiler bubble wrap!\n/button - a button to increment that can be personal, global or server count.\n/coinflip - flip a coin!\n/gary - get a picture of gary the cat!\n/goober - get a picture of goober the cat!\n/nuke - nuke someone out of boredom\n/roll - roll a dice from 1-6\n/slots - the slots\n/tictactoe - play tictactoe with someone (or weenBot)\n/weenie - send a weenie'})
                     await confirmation.update({ embeds: [helpinfoembed], components: [new ActionRowBuilder().addComponents(backButton)] });
                 } else if (confirmation.customId === 'useful') {
                     const helpinfoembed = new EmbedBuilder()
@@ -105,6 +97,7 @@ module.exports = {
         const replyOptions = { embeds: [helpembed], components: [showDevCommands ? devrow : row] };
 
         await interaction.reply(replyOptions);
-        updateInteraction(interaction);
+        const message = await interaction.fetchReply();
+        updateInteraction(interaction, message);
     },
 };

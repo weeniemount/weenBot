@@ -128,7 +128,7 @@ async function getUserAchievements(userId) {
     try {
         const userData = await getOrCreateUserAchievements(userId);
         return {
-            unlocked: userData.achievements.map(id => ACHIEVEMENTS[id]),
+            unlocked: (userData.achievements || []).map(id => ACHIEVEMENTS[id]).filter(Boolean),
             tracking: userData.achievement_tracking
         };
     } catch (err) {

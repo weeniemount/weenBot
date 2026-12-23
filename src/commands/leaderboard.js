@@ -280,23 +280,13 @@ async function fetchLeaderboards(interaction, scope, serverId) {
 
         } else {
             const guild = interaction.guild;
-            
-            const memberIds = Array.from(guild.members.cache.keys());
-            
-            if (memberIds.length < 10) {
-                try {
-                    await guild.members.fetch({ limit: 100 });
-                    memberIds.length = 0;
-                    memberIds.push(...Array.from(guild.members.cache.keys()));
-                } catch (err) {
-                    console.error('Could not fetch additional members:', err);
-                }
-            }
+            const members = await fetchAllGuildMembers(guild);
+            const memberIds = Array.from(members.keys());
 
             const personalData = await getServerPersonalButtons(memberIds, 10);
             
             for (const entry of personalData) {
-                const member = guild.members.cache.get(entry.reference_id);
+                const member = members.get(entry.reference_id) ?? guild.members.cache.get(entry.reference_id);
                 leaderboards.personalButtons.push({
                     name: member ? member.user.username : 'unknown user',
                     id: entry.reference_id,
@@ -316,7 +306,7 @@ async function fetchLeaderboards(interaction, scope, serverId) {
             const achievementData = await getServerAchievements(memberIds, 10);
             
             for (const entry of achievementData) {
-                const member = guild.members.cache.get(entry.user_id);
+                const member = members.get(entry.user_id) ?? guild.members.cache.get(entry.user_id);
                 leaderboards.achievements.push({
                     name: member ? member.user.username : 'unknown user',
                     id: entry.user_id,
@@ -330,6 +320,28 @@ async function fetchLeaderboards(interaction, scope, serverId) {
     }
 
     return leaderboards;
+}
+
+async function fetchAllGuildMembers(guild) {
+    const members = new Map(guild.members.cache);
+    let after;
+
+    try {
+        while (true) {
+            const batch = await guild.members.list({ limit: 1000, after });
+            for (const [id, member] of batch) {
+                members.set(id, member);
+            }
+
+            if (batch.size < 1000) break;
+            const ids = Array.from(batch.keys());
+            after = ids[ids.length - 1];
+        }
+    } catch (err) {
+        console.error('Could not fetch additional members:', err);
+    }
+
+    return members;
 }
 
 function createLeaderboardEmbed(leaderboards, scope, type, interaction) {

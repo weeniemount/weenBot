@@ -647,17 +647,31 @@ async function getServerPersonalButtons(memberIds, limit = 10) {
         throw new Error('Supabase not initialized');
     }
 
-    try {
-        const { data, error } = await supabase
-            .from('buttons')
-            .select('reference_id, count')
-            .eq('button_type', 'personal')
-            .in('reference_id', memberIds)
-            .order('count', { ascending: false })
-            .limit(limit);
+    if (!memberIds || memberIds.length === 0) {
+        return [];
+    }
 
-        if (error) throw error;
-        return data || [];
+    try {
+        const chunkSize = 200;
+        const results = [];
+
+        for (let i = 0; i < memberIds.length; i += chunkSize) {
+            const chunk = memberIds.slice(i, i + chunkSize);
+            const { data, error } = await supabase
+                .from('buttons')
+                .select('reference_id, count')
+                .eq('button_type', 'personal')
+                .in('reference_id', chunk)
+                .order('count', { ascending: false })
+                .limit(limit);
+
+            if (error) throw error;
+            if (data) results.push(...data);
+        }
+
+        return results
+            .sort((a, b) => b.count - a.count)
+            .slice(0, limit);
     } catch (err) {
         console.error('Error getting server personal buttons:', err);
         return [];
@@ -669,17 +683,26 @@ async function getServerAchievements(memberIds, limit = 10) {
         throw new Error('Supabase not initialized');
     }
 
+    if (!memberIds || memberIds.length === 0) {
+        return [];
+    }
+
     try {
-        const { data, error } = await supabase
-            .from('user_achievements')
-            .select('user_id, achievements')
-            .in('user_id', memberIds);
+        const chunkSize = 200;
+        const results = [];
 
-        if (error) throw error;
+        for (let i = 0; i < memberIds.length; i += chunkSize) {
+            const chunk = memberIds.slice(i, i + chunkSize);
+            const { data, error } = await supabase
+                .from('user_achievements')
+                .select('user_id, achievements')
+                .in('user_id', chunk);
 
-        if (!data) return [];
+            if (error) throw error;
+            if (data) results.push(...data);
+        }
 
-        const sorted = data
+        return results
             .map(entry => ({
                 user_id: entry.user_id,
                 count: Array.isArray(entry.achievements) ? entry.achievements.length : 0
@@ -687,8 +710,6 @@ async function getServerAchievements(memberIds, limit = 10) {
             .filter(entry => entry.count > 0)
             .sort((a, b) => b.count - a.count)
             .slice(0, limit);
-
-        return sorted;
     } catch (err) {
         console.error('Error getting server achievements:', err);
         return [];
