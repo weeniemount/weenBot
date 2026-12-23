@@ -14,7 +14,9 @@ const facts = [
     "also check out Cat Bot",
     "also check out Biscord",
     "this bot was born after the slash commands migration",
-    "this is my 2nd ever public discord bot, right after the dancing h discord bot"
+    "this is my 2nd ever public discord bot, right after the dancing h discord bot",
+    "did you know? i randomly remebered to update this",
+    "maybe i should rewrite this to go"
 ]
 
 module.exports = {
