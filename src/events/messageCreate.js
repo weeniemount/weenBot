@@ -12,8 +12,6 @@ module.exports = {
     async execute(message) {
         if (message.author.bot) return;
 
-        console.log(`Message received from ${message.author.tag}: "${message.content}"`);
-
         if (weenspeakChannels.size === 0) {
             try {
                 const channels = await getWeenSpeakChannels();
