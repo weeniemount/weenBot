@@ -23,7 +23,7 @@ function getCommandFiles(dir) {
 }
 
 const commandFiles = getCommandFiles('./commands');
-const serverOnlyCommands = new Set(['regexfilter', 'permissions, weenspeak']);
+const serverOnlyCommands = new Set(['regexfilter', 'permissions', 'weenspeak']);
 
 for (const file of commandFiles) {
 	const command = require(path.resolve(file));
