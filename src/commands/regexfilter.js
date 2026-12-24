@@ -40,6 +40,10 @@ module.exports = {
                     option
                         .setName('affects_admins')
                         .setDescription('whether this filter should affect administrators')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -49,7 +53,11 @@ module.exports = {
                     option
                         .setName('id')
                         .setDescription('the filter id to remove')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('update')
@@ -83,13 +91,22 @@ module.exports = {
                     option
                         .setName('affects_admins')
                         .setDescription('whether this filter should affect administrators')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('list')
-                .setDescription('list all active regex filters')),
+                .setDescription('list all active regex filters')
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false))),
 
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') ?? true;
         if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
             return interaction.reply({
                 content: 'you need administrator permissions to manage regex filters',
@@ -107,7 +124,7 @@ module.exports = {
             });
         }
 
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ ephemeral });
 
         const subcommand = interaction.options.getSubcommand();
         const serverId = interaction.guild.id;

@@ -5,9 +5,14 @@ const { privateButtonReplies } = require('../modules/globals.js');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('settings')
-        .setDescription('customize your weenBot experience'),
+        .setDescription('customize your weenBot experience')
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the response visible only to you')
+                .setRequired(false)),
 
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') ?? true;
         const userId = interaction.user.id;
         
         try {
@@ -97,7 +102,7 @@ module.exports = {
             const message = await interaction.reply({
                 embeds: [embed],
                 components: [row1, row2, row3],
-                ephemeral: true,
+                ephemeral,
                 fetchReply: true
             });
 

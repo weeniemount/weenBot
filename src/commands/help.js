@@ -3,8 +3,13 @@ const { SlashCommandBuilder, EmbedBuilder, ButtonBuilder, ActionRowBuilder, Butt
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('help')
-        .setDescription('weenBot commands!'),
+        .setDescription('weenBot commands!')
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the help menu visible only to you')
+                .setRequired(false)),
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
         const guildId = process.env.DEV_GUILD_ID;
         
         const isInDM = !interaction.guild;
@@ -94,7 +99,7 @@ module.exports = {
             });
         }
 
-        const replyOptions = { embeds: [helpembed], components: [showDevCommands ? devrow : row] };
+        const replyOptions = { embeds: [helpembed], components: [showDevCommands ? devrow : row], ephemeral };
 
         await interaction.reply(replyOptions);
         const message = await interaction.fetchReply();

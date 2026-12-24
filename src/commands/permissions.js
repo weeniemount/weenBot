@@ -3,9 +3,14 @@ const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('disc
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('permissions')
-        .setDescription('check what permissions the bot has and what features need them'),
+        .setDescription('check what permissions the bot has and what features need them')
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the response visible only to you')
+                .setRequired(false)),
 
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') ?? true;
         const botMember = interaction.guild.members.me;
         
         const perms = {
@@ -62,6 +67,6 @@ module.exports = {
             })
             .setTimestamp();
 
-        await interaction.reply({ embeds: [embed], ephemeral: true });
+        await interaction.reply({ embeds: [embed], ephemeral });
     }
 };

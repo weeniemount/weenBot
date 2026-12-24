@@ -9,9 +9,14 @@ module.exports = {
         .addUserOption(option =>
             option.setName('user')
                 .setDescription('view someone else perhaps?')
+                .setRequired(false))
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the achievements visible only to you')
                 .setRequired(false)),
 
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
         const targetUser = interaction.options.getUser('user') || interaction.user;
         
         try {
@@ -40,7 +45,8 @@ module.exports = {
 
             await interaction.reply({ 
                 embeds: [unlockedEmbed], 
-                components: [row] 
+                components: [row],
+                ephemeral
             });
             const message = await interaction.fetchReply();
 
@@ -167,7 +173,7 @@ function createUnlockedEmbed(targetUser, unlocked) {
 
 function createLockedEmbed(targetUser, lockedAchievements, tracking) {
     const embed = new EmbedBuilder()
-        .setColor(0xb03000)
+        .setColor(0xFFD700)
         .setTitle(`${targetUser.username}'s achievements`)
         .setThumbnail(targetUser.displayAvatarURL())
         .setTimestamp();

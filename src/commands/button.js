@@ -40,20 +40,26 @@ module.exports = {
             subcommand
                 .setName('reset')
                 .setDescription('reset your personal button count')
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)
+                )
         ),
 
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
         const userId = interaction.user.id;
         const serverId = interaction.guild?.id;
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
 
         if (subcommand === 'reset') {
             try {
                 await resetButtonCount('personal', userId);
-                await interaction.reply('rip your personal button count');
+                await interaction.reply({ content: 'rip your personal button count', ephemeral });
             } catch (error) {
                 console.error('Error resetting personal button count:', error);
-                await interaction.reply('sorry, couldnt reset your button (maybe thats a good thing)');
+                await interaction.reply({ content: 'sorry, couldnt reset your button (maybe thats a good thing)', ephemeral });
             }
             return;
         }
@@ -69,7 +75,7 @@ module.exports = {
                     break;
                 case 'server':
                     if (!serverId) {
-                        await interaction.reply('server buttons can only be used in servers!');
+                        await interaction.reply({ content: 'server buttons can only be used in servers!', ephemeral });
                         return;
                     }
                     buttonType = 'server';
@@ -109,7 +115,7 @@ module.exports = {
 
             const sent = await interaction.reply({
                 components: [row],
-                flags: interaction.options.getBoolean('ephemeral') ? 64 : undefined
+                flags: ephemeral ? 64 : undefined
             }).then(() => interaction.fetchReply());
 
             const collector = sent.createMessageComponentCollector();
@@ -156,7 +162,7 @@ module.exports = {
 
         } catch (error) {
             console.error('Error showing button:', error);
-            await interaction.reply('your button isnt buttoning');
+            await interaction.reply({ content: 'your button isnt buttoning', ephemeral });
         }
     }
 };

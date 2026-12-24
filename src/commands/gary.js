@@ -4,9 +4,14 @@ const fetch = require('node-fetch');
 module.exports = {
 	data: new SlashCommandBuilder()
 		.setName('gary')
-		.setDescription('send a picture of gary the cat!'),
+		.setDescription('send a picture of gary the cat!')
+		.addBooleanOption(option =>
+			option.setName('ephemeral')
+				.setDescription('make the picture visible only to you')
+				.setRequired(false)),
 	async execute(interaction) {
-		await interaction.deferReply();
+		const ephemeral = interaction.options.getBoolean('ephemeral') || false;
+		await interaction.deferReply({ ephemeral });
 
 		try {
 			const res = await fetch('https://api.garythe.cat/gary', {

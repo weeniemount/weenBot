@@ -12,7 +12,11 @@ module.exports = {
                 .addChannelOption(option =>
                     option.setName('channel')
                         .setDescription('the channel to add')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remove')
@@ -20,7 +24,11 @@ module.exports = {
                 .addChannelOption(option =>
                     option.setName('channel')
                         .setDescription('the channel to remove')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction) {
@@ -39,8 +47,9 @@ module.exports = {
         const channel = interaction.options.getChannel('channel');
 
         const userAllowsPings = await checkUserAllowsPings(interaction.user.id);
+        const ephemeralOption = interaction.options.getBoolean('ephemeral') || false;
         const replyOptions = {
-            ephemeral: !userAllowsPings
+            ephemeral: ephemeralOption || !userAllowsPings
         };
 
         if (subcommand === 'add') {

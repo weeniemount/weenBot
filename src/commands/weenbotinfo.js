@@ -7,8 +7,13 @@ const weeniemount = new AttachmentBuilder(`images/weeniemount.png`);
 module.exports = {
     data: new SlashCommandBuilder({ integration_types: [0,1] })
         .setName('weenbotinfo')
-        .setDescription('some info about weenBot'),
+        .setDescription('some info about weenBot')
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the info visible only to you')
+                .setRequired(false)),
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
         const uptime = process.uptime();
 
         const hours = Math.floor(uptime / 3600);
@@ -30,7 +35,7 @@ module.exports = {
                 { name: 'version', value: 'v1.0' },
             )
             .setFooter({ text: `made with love and ween by @weeniemount`, iconURL: 'attachment://weeniemount.png' });
-        await interaction.reply({ embeds: [infoembed], files: [file, weeniemount] });
+        await interaction.reply({ embeds: [infoembed], files: [file, weeniemount], ephemeral });
     },
 
 };

@@ -40,11 +40,19 @@ module.exports = {
                     option.setName('name')
                         .setDescription('name for your funny disk')
                         .setRequired(true)
-                        .setMaxLength(32)))
+                        .setMaxLength(32))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('list')
-                .setDescription('list all your virtual disks'))
+                .setDescription('list all your virtual disks')
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('delete')
@@ -52,7 +60,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('name')
                         .setDescription('name of the disk to delete')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('info')
@@ -60,7 +72,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('name')
                         .setDescription('name of the disk')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('upload')
@@ -76,6 +92,10 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('path')
                         .setDescription('path on disk (e.g., /folder/file.txt)')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -128,6 +148,10 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('directory')
                         .setDescription('directory to upload files to (default: /)')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -156,6 +180,10 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('directory')
                         .setDescription('directory to list (default: /)')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -168,7 +196,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('path')
                         .setDescription('path to the file to remove')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('mkdir')
@@ -180,7 +212,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('path')
                         .setDescription('directory path to create (e.g., /folder/subfolder)')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('cd')
@@ -192,6 +228,10 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('directory')
                         .setDescription('directory to enter (default: /)')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -208,7 +248,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('destination')
                         .setDescription('destination file path')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('rename')
@@ -224,7 +268,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('newname')
                         .setDescription('new filename (just the name, not full path)')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('cp')
@@ -244,7 +292,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('dest_path')
                         .setDescription('destination file path')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('settings')
@@ -256,6 +308,10 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('newname')
                         .setDescription('new name for the disk')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -276,12 +332,17 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('name')
                         .setDescription('name for the imported disk')
-                        .setRequired(true))),
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false))),
 
 
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
         const userId = interaction.user.id;
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
 
         try {
             switch (subcommand) {
@@ -307,7 +368,7 @@ module.exports = {
                             { name: 'created', value: `<t:${Math.floor(new Date(disk.created_at).getTime() / 1000)}:R>`, inline: true }
                         );
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'list': {
@@ -336,7 +397,7 @@ module.exports = {
                         });
                     }
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'delete': {
@@ -355,7 +416,7 @@ module.exports = {
                         .setTitle('🗑️ disk deleted')
                         .setDescription(`successfully deleted disk **${diskName}** and all its files.`);
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'info': {
@@ -384,7 +445,7 @@ module.exports = {
                             { name: 'last modified', value: `<t:${Math.floor(new Date(disk.updated_at).getTime() / 1000)}:R>`, inline: true }
                         );
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'upload': {
@@ -412,7 +473,7 @@ module.exports = {
                         });
                     }
 
-                    await interaction.deferReply();
+                    await interaction.deferReply({ ephemeral });
 
                     try {
                         const progressEmbed1 = new EmbedBuilder()
@@ -482,7 +543,7 @@ module.exports = {
                         });
                     }
 
-                    await interaction.deferReply();
+                    await interaction.deferReply({ ephemeral });
 
                     const results = {
                         successful: [],
@@ -681,7 +742,7 @@ module.exports = {
 
                     embed.addFields({ name: 'contents', value: fileList || 'no files found' });
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'rm': {
@@ -704,7 +765,7 @@ module.exports = {
                         .setTitle('🗑️ file deleted')
                         .setDescription(`successfully deleted **${filePath}** from disk **${diskName}**`);
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'mkdir': {
@@ -721,7 +782,7 @@ module.exports = {
                             .setTitle('📁 directory created')
                             .setDescription(`successfully created directory **${dirPath}** on disk **${diskName}**`);
 
-                        return interaction.reply({ embeds: [embed] });
+                        return interaction.reply({ embeds: [embed], ephemeral });
                     } catch (error) {
                         return interaction.reply({
                             content: `❌ ${error.message}`,
@@ -785,7 +846,7 @@ module.exports = {
                         embed.addFields({ name: 'contents', value: fileList || 'empty directory' });
                     }
 
-                    return interaction.reply({ embeds: [embed] });
+                    return interaction.reply({ embeds: [embed], ephemeral });
                 }
 
                 case 'mv': {
@@ -804,7 +865,7 @@ module.exports = {
                             .setTitle('📁 file moved')
                             .setDescription(`successfully moved **${sourcePath}** to **${destPath}** on disk **${diskName}**`);
 
-                        return interaction.reply({ embeds: [embed] });
+                        return interaction.reply({ embeds: [embed], ephemeral });
                     } catch (error) {
                         return interaction.reply({
                             content: `❌ ${error.message}`,
@@ -838,7 +899,7 @@ module.exports = {
                                 { name: 'new path', value: newPath, inline: true }
                             );
 
-                        return interaction.reply({ embeds: [embed] });
+                        return interaction.reply({ embeds: [embed], ephemeral });
                     } catch (error) {
                         return interaction.reply({
                             content: `❌ ${error.message}`,
@@ -856,7 +917,7 @@ module.exports = {
                     sourcePath = formatPath(sourcePath);
                     destPath = formatPath(destPath);
 
-                    await interaction.deferReply();
+                    await interaction.deferReply({ ephemeral });
 
                     try {
                         const progressEmbed = new EmbedBuilder()
@@ -912,7 +973,7 @@ module.exports = {
                                 )
                                 .setFooter({ text: `disk id: ${updatedDisk.id}` });
 
-                            return interaction.reply({ embeds: [embed] });
+                            return interaction.reply({ embeds: [embed], ephemeral });
                         } else {
                             const files = await listDiskFiles(userId, diskName, '/');
                             const fileCount = files.filter(f => f.mime_type !== 'directory').length;
@@ -931,7 +992,7 @@ module.exports = {
                                 )
                                 .setFooter({ text: 'use /disks settings disk:[name] newname:[new_name] to rename' });
 
-                            return interaction.reply({ embeds: [embed] });
+                            return interaction.reply({ embeds: [embed], ephemeral });
                         }
                     } catch (error) {
                         return interaction.reply({
@@ -1006,7 +1067,7 @@ module.exports = {
                 case 'import': {
                     const diskName = interaction.options.getString('name');
 
-                    return interaction.reply("TBD");
+                    return interaction.reply({ content: 'TBD', ephemeral });
                 }
 
                 default:

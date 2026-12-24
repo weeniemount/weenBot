@@ -22,9 +22,14 @@ const facts = [
 module.exports = {
     data: new SlashCommandBuilder({ integration_types: [0,1] })
         .setName('weenfact')
-        .setDescription('fun ween fact of the day'),
+        .setDescription('fun ween fact of the day')
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the fact visible only to you')
+                .setRequired(false)),
     async execute(interaction) {
-        await interaction.reply({ content: facts[Math.floor(Math.random() * facts.length)] });
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
+        await interaction.reply({ content: facts[Math.floor(Math.random() * facts.length)], ephemeral });
 
         const result = await updateAchievementProgress(
             interaction.user.id,

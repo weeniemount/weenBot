@@ -27,7 +27,11 @@ module.exports = {
                         .setDescription('number of keys to generate (1-10)')
                         .setRequired(false)
                         .setMinValue(1)
-                        .setMaxValue(10)))
+                        .setMaxValue(10))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('validate')
@@ -35,7 +39,11 @@ module.exports = {
                 .addStringOption(option =>
                     option.setName('key')
                         .setDescription('the key to validate')
-                        .setRequired(true))),
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false))),
 
     async execute(interaction) {
         const subcommand = interaction.options.getSubcommand();
@@ -212,6 +220,7 @@ function detectAndValidateKey(key) {
 async function handleGenerate(interaction) {
     const type = interaction.options.getString('type') || 'win95';
     const count = interaction.options.getInteger('count') || 1;
+    const ephemeral = interaction.options.getBoolean('ephemeral') || false;
 
     const keys = [];
     const keyTypeName = type === 'win95oem' ? 'Windows 95 OEM' : 'Windows 95 Retail';
@@ -235,11 +244,12 @@ async function handleGenerate(interaction) {
         })
         .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed], ephemeral });
 }
 
 async function handleValidate(interaction) {
     const key = interaction.options.getString('key');
+    const ephemeral = interaction.options.getBoolean('ephemeral') || false;
     const result = detectAndValidateKey(key);
 
     const embed = new EmbedBuilder()
@@ -274,5 +284,5 @@ async function handleValidate(interaction) {
 
     embed.setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({ embeds: [embed], ephemeral });
 }

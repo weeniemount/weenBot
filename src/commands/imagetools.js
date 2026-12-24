@@ -29,6 +29,10 @@ module.exports = {
                 .addBooleanOption(option =>
                     option.setName('as_gif')
                         .setDescription('output as gif format')
+                        .setRequired(false))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -37,7 +41,11 @@ module.exports = {
                 .addAttachmentOption(option =>
                     option.setName('image')
                         .setDescription('the image to convert to gif')
-                        .setRequired(true)))
+                        .setRequired(true))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('qr-code')
@@ -54,10 +62,15 @@ module.exports = {
                             { name: 'small (200x200)', value: '200' },
                             { name: 'medium (400x400)', value: '400' },
                             { name: 'large (600x600)', value: '600' }
-                        ))),
+                        ))
+                .addBooleanOption(option =>
+                    option.setName('ephemeral')
+                        .setDescription('make the response visible only to you')
+                        .setRequired(false))),
 
     async execute(interaction) {
-        await interaction.deferReply();
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
+        await interaction.deferReply({ ephemeral });
 
         try {
             const subcommand = interaction.options.getSubcommand();

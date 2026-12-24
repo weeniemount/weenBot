@@ -12,9 +12,14 @@ const { privateButtonReplies } = require('../modules/globals.js');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('leaderboard')
-        .setDescription('view various leaderboards'),
+        .setDescription('view various leaderboards')
+        .addBooleanOption(option =>
+            option.setName('ephemeral')
+                .setDescription('make the leaderboard visible only to you')
+                .setRequired(false)),
 
     async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
         const serverId = interaction.guild?.id;
 
         if (!interaction.channel) {
@@ -24,7 +29,7 @@ module.exports = {
             });
         }
 
-        await interaction.deferReply();
+        await interaction.deferReply({ ephemeral });
 
         try {
             let currentScope = 'global';

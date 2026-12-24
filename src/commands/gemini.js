@@ -54,17 +54,22 @@ module.exports = {
 		.addAttachmentOption(option =>
 			option.setName('image')
 				.setDescription('send gemini a funny image ig')
+				.setRequired(false))
+		.addBooleanOption(option =>
+			option.setName('ephemeral')
+				.setDescription('make the response visible only to you')
 				.setRequired(false)),
 	async execute(interaction) {
+        const ephemeral = interaction.options.getBoolean('ephemeral') || false;
         if (!process.env.GEMINI_API_KEY) {
-            return interaction.reply("the bot's gemini api key isnt setup! if you are the owner of the bot, set it in your .env file if you want to use this command (not needed for normal bot functions)");
+            return interaction.reply({ content: "the bot's gemini api key isnt setup! if you are the owner of the bot, set it in your .env file if you want to use this command (not needed for normal bot functions)", ephemeral });
         }
 
 		const prompt = interaction.options.getString('prompt');
 		const personality = interaction.options.getString('personality') || 'default';
 		const imageAttachment = interaction.options.getAttachment('image');
 
-		await interaction.deferReply();
+		await interaction.deferReply({ ephemeral });
 
 		const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 		const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -132,7 +137,7 @@ module.exports = {
 			if (outputText.length > 2000) {
 				const chunks = outputText.match(/[\s\S]{1,1900}/g);
 				for (const chunk of chunks) {
-					await interaction.followUp(chunk);
+					await interaction.followUp({ content: chunk, ephemeral });
 				}
 			} else {
 				await interaction.editReply(outputText);

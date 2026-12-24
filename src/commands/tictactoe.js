@@ -10,8 +10,13 @@ module.exports = {
 		.addUserOption(option =>
 			option.setName('opponent')
 				.setDescription('the challenger')
-				.setRequired(true)),
+				.setRequired(true))
+		.addBooleanOption(option =>
+			option.setName('ephemeral')
+				.setDescription('make the game visible only to you')
+				.setRequired(false)),
 	async execute(interaction) {
+		const ephemeral = interaction.options.getBoolean('ephemeral') || false;
 		const opponent = interaction.options.getUser('opponent');
 		const playerX = interaction.user;
 		const playerO = opponent;
@@ -121,7 +126,8 @@ module.exports = {
 		const message = await interaction.reply({
 			content: `tic tac toe: ${formatPlayer(playerX, playerXAllowsPings)} (❌) vs ${formatPlayer(playerO, playerOAllowsPings)} (⭕)\nit's ${formatPlayer(currentPlayer, currentPlayer.id === playerX.id ? playerXAllowsPings : playerOAllowsPings)}'s turn`,
 			components: generateButtons(),
-			fetchReply: true
+			fetchReply: true,
+			ephemeral
 		});
 
 		const collector = message.createMessageComponentCollector();

@@ -23,15 +23,21 @@ function getCommandFiles(dir) {
 }
 
 const commandFiles = getCommandFiles('./commands');
+const serverOnlyCommands = new Set(['regexfilter', 'permissions']);
 
 for (const file of commandFiles) {
 	const command = require(path.resolve(file));
 	const json = command.data.toJSON();
 
-	const extras = {
-		integration_types: [0, 1],
-		contexts: [0, 1, 2],
-	};
+	const extras = serverOnlyCommands.has(json.name)
+		? {
+			integration_types: [0],
+			contexts: [0],
+		}
+		: {
+			integration_types: [0, 1],
+			contexts: [0, 1, 2],
+		};
 	Object.assign(json, extras);
 
 	if (json.name === 'restart' && process.env.DEV_GUILD_ID) {
